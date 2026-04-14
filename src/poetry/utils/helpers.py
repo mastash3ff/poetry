@@ -66,6 +66,7 @@ non_prioritised_available_hash_types: frozenset[str] = frozenset(
 
 @contextmanager
 def directory(path: Path) -> Iterator[Path]:
+    """Context manager that temporarily changes the working directory."""
     cwd = Path.cwd()
     try:
         os.chdir(path)
@@ -118,6 +119,7 @@ def remove_directory(path: Path, force: bool = False) -> None:
 
 
 def merge_dicts(d1: dict[str, Any], d2: dict[str, Any]) -> None:
+    """Recursively merge d2 into d1, modifying d1 in place."""
     for k in d2:
         if k in d1 and isinstance(d1[k], dict) and isinstance(d2[k], Mapping):
             merge_dicts(d1[k], d2[k])
@@ -138,6 +140,7 @@ def download_file(
     raise_accepts_ranges: bool = False,
     max_retries: int = 0,
 ) -> None:
+    """Download a file from a URL to a local path with a progress indicator."""
     from poetry.puzzle.provider import Indicator
 
     downloader = Downloader(url, dest, session, max_retries=max_retries)
@@ -167,6 +170,8 @@ def download_file(
 
 
 class Downloader:
+    """HTTP file downloader with support for resumable byte-range requests."""
+
     def __init__(
         self,
         url: str,
@@ -245,6 +250,7 @@ class Downloader:
 def get_package_version_display_string(
     package: Package, root: Path | None = None
 ) -> str:
+    """Return a human-readable version string, using a relative path for local packages."""
     if package.source_type in ["file", "directory"] and root:
         assert package.source_url is not None
         path = Path(os.path.relpath(package.source_url, root)).as_posix()
@@ -255,10 +261,12 @@ def get_package_version_display_string(
 
 
 def paths_csv(paths: list[Path]) -> str:
+    """Format a list of paths as a comma-separated string of quoted values."""
     return ", ".join(f'"{c!s}"' for c in paths)
 
 
 def ensure_path(path: str | Path, is_directory: bool = False) -> Path:
+    """Validate that a path exists and matches the expected type (file or directory)."""
     if isinstance(path, str):
         path = Path(path)
 
@@ -271,6 +279,7 @@ def ensure_path(path: str | Path, is_directory: bool = False) -> Path:
 
 
 def is_dir_writable(path: Path, create: bool = False) -> bool:
+    """Check whether a directory is writable, optionally creating it first."""
     try:
         if not path.exists():
             if not create:
@@ -286,6 +295,7 @@ def is_dir_writable(path: Path, create: bool = False) -> bool:
 
 
 def pluralize(count: int, word: str = "") -> str:
+    """Append 's' to a word when count is not 1."""
     if count == 1:
         return word
     return word + "s"
@@ -377,6 +387,7 @@ def get_real_windows_path(path: Path) -> Path:
 
 
 def get_file_hash(path: Path, hash_name: str = "sha256") -> str:
+    """Compute and return the hex digest of a file using the given hash algorithm."""
     h = hashlib.new(hash_name)
     with path.open("rb") as fp:
         for content in iter(lambda: fp.read(io.DEFAULT_BUFFER_SIZE), b""):
@@ -388,6 +399,7 @@ def get_file_hash(path: Path, hash_name: str = "sha256") -> str:
 def get_highest_priority_hash_type(
     hash_types: Collection[str], archive_name: str
 ) -> str | None:
+    """Select the strongest available hash type from a collection of candidates."""
     if not hash_types:
         return None
 
